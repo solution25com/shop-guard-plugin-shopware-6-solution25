@@ -1,4 +1,84 @@
-# guard25 for Shopware 6.7
+# guard25 for Shopware 6
+
+**Security for your Shopware store, by [solution25](https://solution25.com/en/guard25/).** Leaked passwords and login
+bots are blocked, a stolen password is no longer enough to get in, and a hijacked administrator account cannot switch
+the protection off.
+
+[Product page](https://solution25.com/en/guard25/) · [Get a license](https://my.solution25.com) ·
+[Shopware Store](https://store.shopware.com/en/extension-partners/solution25) ·
+[Book a consultation](https://solution25.com/en/contact/)
+
+guard25 is built by solution25, Shopware Platinum Partner, made in Germany. It is also available for
+[WordPress](https://github.com/solution25com/shop-guard-plugin-wordpress-solution25) and Magento.
+
+## Six protections in one plugin
+
+| Protection | What it does |
+|---|---|
+| **Two-factor login** | Every administrator confirms the login with a code from an authenticator app, required for administrators. Ten single-use recovery codes, a fresh code for sensitive changes, enforced on the server for the Admin API and for sessions that are already open. |
+| **Leaked passwords** | Passwords are checked against known data breaches (Have I Been Pwned) at sign-up and on every password change, and weak administrator passwords are audited. Only the first 5 characters of a one-way hash leave the server. |
+| **Email alerts** | New administrators, roles, integrations and API keys, new extensions, settings changes, suspicious logins, scan findings, lock and tampering events. Lock and tampering alerts cannot be switched off. Weekly security report and uptime alerts, also to Slack, Microsoft Teams and webhooks. |
+| **Security scan** | PHP and JavaScript malware scan, file change and integrity monitoring, vulnerable Composer packages. Nine checks: server setup, file changes, public files, malware patterns, injected scripts, weak passwords, known vulnerabilities, user accounts and API keys. Full scan daily, quick scan hourly, or by hand with one click. |
+| **Storefront firewall** | IP addresses are banned after failed logins and bot attacks, suspicious URLs and attack tools are blocked, trusted networks are never banned, bans can be added and lifted by hand. |
+| **Configuration lock** | Security settings are locked: neither the Administration nor the Admin API can change them, only a command on the server. Unlocks expire after 24 hours at most. An off-site copy of the activity log, and an alert when the store stops reporting. |
+
+Also included: IP reputation blocking, administrator session management and network allowlist, checkout script
+monitoring (card skimmers), virtual patches for known vulnerabilities, domain, SSL and blocklist monitoring, a security
+dashboard and plugin self-protection.
+
+## Requirements
+
+* Shopware 6.7.13 or newer
+* PHP 8.2 or newer
+
+Install the plugin, paste the license key, done. Details in [section 4](#4-installation-upgrade-and-initial-configuration).
+
+## Pricing and license
+
+* **$276 per store per year** ($23 a month), billed yearly, plus applicable taxes. Everything is included in one package.
+* One license covers one live store and one non-public test system. Every further store or system needs its own license.
+* The license renews every year and can be cancelled up to one month before the end of the term.
+* Optional one-time setup by solution25: **$575 per store** (installation, two-factor login, allowlists and alerts
+  configured, first scan, handover call).
+* Agencies with 5 or more stores: agency packages with a Partner API for subscriptions, licenses and connected stores.
+  [Ask for agency pricing](https://solution25.com/en/contact/).
+
+Licenses are bought and managed on [my.solution25.com](https://my.solution25.com). For businesses only.
+
+## Frequently asked questions
+
+**Can an administrator switch guard25 off?** Not from the browser and not over the API. The attempt is refused, logged
+and emailed, and the settings stay locked.
+
+**What data leaves the server?** For the license: the store ID, domain and versions. For the leaked password check: the
+first 5 characters of a password hash. For the scans and monitoring: package lists, daily counts, file fingerprints and
+a copy of the activity log. Passwords and two-factor codes never leave the server. The full list is in
+[section 14.2](#142-data-sent-to-solution25).
+
+**What does the security log record?** Who did what and from which IP address, never passwords or codes.
+
+**An administrator lost their phone.** They log in with a recovery code, or another administrator resets their
+two-factor login.
+
+**Do customers notice anything?** Only when a password from a known data breach is refused at sign-up or on a password
+change.
+
+**Does it survive updates and multiple servers?** Yes. Updates do not reset the policy, and all servers and workers share
+the same lock state.
+
+**What can guard25 not protect against?** Anyone with shell, file or database access to the server. See
+[Security limitations](#23-security-limitations).
+
+## Support
+
+* Product page: [solution25.com/en/guard25](https://solution25.com/en/guard25/)
+* Contact: [contact@solution25.com](mailto:contact@solution25.com) · +1 929 264 7602 ·
+  [contact form](https://solution25.com/en/contact/) (reply within 24 hours)
+* A person answers, not a chatbot.
+
+---
+
+# Technical documentation
 
 `Solu1Guard25` hardens the Shopware Administration and protects its own security settings: two-factor
 authentication enforced on the server, a server-managed **Configuration Lock**, protection of the plugin against
