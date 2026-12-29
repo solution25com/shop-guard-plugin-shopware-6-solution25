@@ -1,0 +1,5 @@
+{
+    "error": {
+        "SOLUTION25_GUARD25_PASSWORD_LEAKED": "This password appears %count% times in known data breaches. Please choose a different password."
+    }
+}

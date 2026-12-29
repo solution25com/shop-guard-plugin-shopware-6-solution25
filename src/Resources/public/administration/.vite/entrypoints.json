@@ -1,0 +1,25 @@
+{
+  "base": "/bundles/solu1guard25/administration/",
+  "entryPoints": {
+    "solu1-guard25": {
+      "css": [
+        "/bundles/solu1guard25/administration/assets/solu1-guard25-DQixJDW3.css"
+      ],
+      "dynamic": [],
+      "js": [
+        "/bundles/solu1guard25/administration/assets/solu1-guard25-YlgP-9V6.js"
+      ],
+      "legacy": false,
+      "preload": []
+    }
+  },
+  "legacy": false,
+  "metadatas": {},
+  "version": [
+    "7.1.0",
+    7,
+    1,
+    0
+  ],
+  "viteServer": null
+}

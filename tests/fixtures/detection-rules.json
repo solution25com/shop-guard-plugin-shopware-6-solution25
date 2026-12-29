@@ -1,0 +1,17 @@
+{
+ "probes": {
+  "paths": {
+   "secret_files": "#^/\\.(env|git|svn|hg|bzr|aws|ssh|docker|npmrc|htpasswd|ftpconfig|vscode|idea|DS_Store)(/|\\.|$)#i",
+   "wordpress": "#^/(wp-(login|admin|content|includes|config|json|cron)\\b|xmlrpc\\.php|wp-[a-z0-9_-]+\\.php)#i",
+   "database_tools": "#^/(phpmyadmin|pma|myadmin|mysqladmin|adminer|sqladmin|dbadmin)(/|\\.php|$)#i",
+   "phpunit_rce": "#/(vendor/phpunit/|eval-stdin\\.php)#i",
+   "webshells": "#^/(shell|cmd|c99|r57|wso|alfa|b374k|indoxploit|webshell|backdoor|uploader)[a-z0-9_-]*\\.php$#i",
+   "php_info": "#^/(phpinfo|info|test|i|php)\\.php$#i",
+   "backups": "#^/[^/]*\\.(sql|sql\\.gz|sql\\.zip|bak|old|orig|swp|save)$#i",
+   "config_files": "#^/(config|configuration|settings|database|db|credentials|secrets)\\.(php|ini|json|ya?ml|bak|old|txt)$#i",
+   "other_systems": "#^/(administrator/index\\.php|magento_version|downloader/index\\.php|typo3/index\\.php|user/login\\.php)#i",
+   "server_admin": "#^/(cgi-bin/|server-status$|server-info$|actuator(/|$)|solr/|jenkins(/|$)|manager/html|boaform/|HNAP1|owa/auth|ecp/|autodiscover/autodiscover\\.xml)#i"
+  },
+  "userAgents": "#(sqlmap|nikto|nuclei|masscan|zgrab|wpscan|dirbuster|gobuster|feroxbuster|\\bffuf\\b|acunetix|netsparker|openvas|whatweb|jaeles|nmap scripting engine|fuzz faster u fool)#i"
+ }
+}

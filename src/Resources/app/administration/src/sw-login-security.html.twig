@@ -1,0 +1,44 @@
+{% block sw_login_login %}
+<form v-if="securityPending && securityPasswordChange" class="s25-guard25-login" @submit.prevent="submitSecurity">
+    <div class="s25-guard25-login__required" role="alert" style="margin-bottom:16px;">
+        <h2 style="font-size:18px;margin:0 0 8px;">{{ s25('passwordTitle') }}</h2>
+        <p style="margin:0;">{{ s25('passwordIntro').replace('{count}', securityPasswordChange.count) }}</p>
+    </div>
+    <mt-banner v-if="securityError" variant="critical">{{ securityError }}</mt-banner>
+    <mt-password-field v-model="securityNewPassword" :label="s25('newPassword')" name="s25-new-password" autocomplete="new-password" required />
+    <mt-password-field v-model="securityNewPasswordRepeat" :label="s25('repeatPassword')" name="s25-new-password-repeat" autocomplete="new-password" required />
+    <mt-button type="submit" variant="primary" :disabled="securityBusy || !securityNewPassword || !securityNewPasswordRepeat">{{ s25('passwordSubmit') }}</mt-button>
+    <mt-button variant="secondary" style="margin-left:8px;" :disabled="securityBusy" @click="securityLogout">{{ s25('logout') }}</mt-button>
+</form>
+<form v-else-if="securityPending" class="s25-guard25-login" @submit.prevent="submitSecurity">
+    <div v-if="securityRequired" class="s25-guard25-login__required" role="alert" style="margin-bottom:16px;">
+        <h2 style="font-size:18px;margin:0 0 8px;">{{ s25('requiredTitle') }}</h2>
+        <p style="margin:0;">{{ s25(securityEnrollment || securityRequired === 'two_factor_enrollment_required' ? 'requiredEnroll' : 'requiredVerify') }}</p>
+    </div>
+    <template v-if="securityRecoveryCodes.length">
+        <p>{{ s25('recoveryIntro') }}</p>
+        <pre class="s25-guard25-login__codes" style="font-size:15px;line-height:1.6;user-select:all;">{{ securityRecoveryCodes.join('\n') }}</pre>
+        <mt-button variant="primary" @click="acknowledgeRecoveryCodes">{{ s25('savedCodes') }}</mt-button>
+    </template>
+    <template v-else>
+        <div v-if="securityEnrollment" class="s25-guard25-login__enroll">
+            <p>{{ s25('enrollIntro') }}</p>
+            <img v-if="securityQr" :src="securityQr" :alt="s25('qr')" width="240" height="240">
+            <p>{{ s25('manualKey') }}: <code style="word-break:break-all;user-select:all;">{{ securityEnrollment.secret }}</code></p>
+        </div>
+        <mt-banner v-if="securityError" variant="critical">{{ securityError }}</mt-banner>
+        <mt-text-field
+            v-model="securityCode"
+            :label="s25('code')"
+            autocomplete="one-time-code"
+            required
+        />
+        <mt-button type="submit" variant="primary" :disabled="securityBusy || !securityCode">{{ s25('verify') }}</mt-button>
+        <mt-button v-if="securityRequired" variant="secondary" style="margin-left:8px;" :disabled="securityBusy" @click="securityLogout">{{ s25('logout') }}</mt-button>
+    </template>
+</form>
+<template v-else>
+    <mt-banner v-if="securityNotice" variant="positive" style="margin-bottom:16px;">{{ securityNotice }}</mt-banner>
+    {% parent %}
+</template>
+{% endblock %}

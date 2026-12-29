@@ -1,0 +1,45 @@
+{
+    "name": "solution25/solu1-guard25",
+    "description": "Administration authentication, login protection and security auditing for Shopware 6.7",
+    "type": "shopware-platform-plugin",
+    "version": "0.3.0",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "solution25",
+            "email": "info@solution25.com",
+            "homepage": "https://solution25.com/"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "ext-fileinfo": "*",
+        "ext-sodium": "*",
+        "shopware/core": "~6.7.13",
+        "shopware/administration": "~6.7.13"
+    },
+    "autoload": {
+        "psr-4": {
+            "Solu1Guard25\\": "src/"
+        }
+    },
+    "extra": {
+        "shopware-plugin-class": "Solu1Guard25\\Solu1Guard25",
+        "label": {
+            "de-DE": "guard25",
+            "en-GB": "guard25"
+        },
+        "description": {
+            "de-DE": "Zwei-Faktor-Authentifizierung, Login-Schutz, Konfigurationssperre, Sicherheitsprüfungen und Sicherheitsprotokoll für die Shopware-Administration.",
+            "en-GB": "Two-factor authentication, login protection, configuration lock, security checks and audit logging for the Shopware Administration."
+        },
+        "manufacturerLink": {
+            "de-DE": "https://solution25.com/",
+            "en-GB": "https://solution25.com/en/home_en/"
+        },
+        "supportLink": {
+            "de-DE": "https://solution25.com/",
+            "en-GB": "https://solution25.com/en/home_en/"
+        }
+    }
+}

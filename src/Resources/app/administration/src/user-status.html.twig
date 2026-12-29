@@ -1,0 +1,7 @@
+{% block sw_settings_user_list_column_username %}
+{% parent %}
+<template #column-s25SecondFactor="{ item }">
+    <mt-icon v-if="s25Statuses[item.id]" name="regular-lock" size="14px" color="#37d046" aria-hidden="true" />
+    {{ $t(s25Statuses[item.id] ? 's25Guard25.users.enabled' : 's25Guard25.users.notEnrolled') }}
+</template>
+{% endblock %}

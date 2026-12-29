@@ -1,0 +1,6 @@
+{% sw_extends '@Administration/administration/index.html.twig' %}
+
+{% block administration_login_scripts %}
+    {{ parent() }}
+    <script nonce="{{ cspNonce }}" src="{{ asset('bundles/solu1guard25/login/guard25-login.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/trunk/src/Core/System/SystemConfig/Schema/config.xsd">
+  <card>
+    <title>Administration login protection</title>
+    <title lang="de-DE">Schutz der Administrationsanmeldung</title>
+    <input-field type="bool"><name>protectLogin</name><label>Enable IP lockout for password login</label><label lang="de-DE">IP-Sperre für Passwortanmeldung aktivieren</label><defaultValue>false</defaultValue></input-field>
+    <input-field type="int"><name>loginThreshold</name><label>Failed attempts before lock</label><label lang="de-DE">Fehlversuche bis zur Sperre</label><defaultValue>3</defaultValue></input-field>
+    <input-field type="int"><name>lockMinutes</name><label>Lock duration in minutes</label><label lang="de-DE">Sperrdauer in Minuten</label><defaultValue>30</defaultValue></input-field>
+  </card>
+  <card>
+    <title>Storefront login protection and IP bans</title><title lang="de-DE">Schutz der Storefront-Anmeldung und IP-Sperren</title>
+    <input-field type="bool"><name>storefrontLoginProtection</name><label>Ban IP addresses after repeated failed customer logins (storefront and Store API)</label><label lang="de-DE">IP-Adressen nach wiederholten fehlgeschlagenen Kundenanmeldungen sperren (Storefront und Store API)</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="int"><name>storefrontLoginThreshold</name><label>Failed customer logins before a ban</label><label lang="de-DE">Fehlgeschlagene Kundenanmeldungen bis zur Sperre</label><defaultValue>5</defaultValue></input-field>
+    <input-field type="int"><name>storefrontLoginWindowMinutes</name><label>Counting window in minutes</label><label lang="de-DE">Zählzeitraum in Minuten</label><defaultValue>15</defaultValue></input-field>
+    <input-field type="int"><name>banFirstHours</name><label>First ban (hours)</label><label lang="de-DE">Erste Sperre (Stunden)</label><defaultValue>1</defaultValue></input-field>
+    <input-field type="int"><name>banRepeatHours</name><label>Repeated bans (hours)</label><label lang="de-DE">Wiederholte Sperren (Stunden)</label><defaultValue>24</defaultValue></input-field>
+    <input-field type="int"><name>banPermanentAfter</name><label>Ban permanently from this ban number (0 = never)</label><label lang="de-DE">Ab dieser Sperre dauerhaft sperren (0 = nie)</label><defaultValue>3</defaultValue></input-field>
+    <input-field type="int"><name>banEscalationDays</name><label>Escalation window (days)</label><label lang="de-DE">Eskalationszeitraum (Tage)</label><defaultValue>30</defaultValue></input-field>
+    <input-field type="bool"><name>neverBanPrivateIps</name><label>Never ban private and local addresses</label><label lang="de-DE">Private und lokale Adressen nie sperren</label><defaultValue>true</defaultValue></input-field>
+  </card>
+  <card>
+    <title>Attack probe firewall</title><title lang="de-DE">Firewall gegen Angriffsversuche</title>
+    <input-field type="bool"><name>probeBlocking</name><label>Ban addresses for the whole shop on the first request for secret files, other shop systems or attack tools</label><label lang="de-DE">Adressen beim ersten Abruf geheimer Dateien, fremder Shopsysteme oder Angriffswerkzeuge für den ganzen Shop sperren</label><defaultValue>true</defaultValue></input-field>
+  </card>
+  <card>
+    <title>Trusted networks</title><title lang="de-DE">Vertrauenswürdige Netzwerke</title>
+    <input-field type="textarea"><name>trustedNetworks</name><label>IPv4 or IPv6 addresses and CIDR ranges, one per line; skip the IP lockout and IP bans only, never authentication or 2FA</label><label lang="de-DE">IPv4- oder IPv6-Adressen und CIDR-Bereiche, je Zeile einer; umgehen nur IP-Sperren, nie Anmeldung oder 2FA</label><defaultValue></defaultValue></input-field>
+  </card>
+  <card>
+    <title>Administration network allowlist</title><title lang="de-DE">Netzwerk-Freigabeliste der Administration</title>
+    <input-field type="bool"><name>adminAllowlistEnabled</name><label>Allow the Administration and Administration user logins only from the listed networks</label><label lang="de-DE">Administration und Anmeldungen von Administrationsbenutzern nur aus den aufgeführten Netzwerken erlauben</label><defaultValue>false</defaultValue></input-field>
+    <input-field type="textarea"><name>adminAllowlist</name><label>Allowed IPv4 or IPv6 addresses and CIDR ranges, one per line (must include your own address)</label><label lang="de-DE">Erlaubte IPv4- oder IPv6-Adressen und CIDR-Bereiche, je Zeile einer (muss die eigene Adresse enthalten)</label><defaultValue></defaultValue></input-field>
+  </card>
+  <card>
+    <title>Personal API keys</title><title lang="de-DE">Persönliche API-Schlüssel</title>
+    <input-field type="bool"><name>blockPersonalApiKeys</name><label>Block new tokens from personal API keys</label><label lang="de-DE">Neue Token mit persönlichen API-Schlüsseln blockieren</label><defaultValue>false</defaultValue></input-field>
+  </card>
+  <card>
+    <title>Two-factor authentication</title><title lang="de-DE">Zwei-Faktor-Authentifizierung</title>
+    <input-field type="bool"><name>sensitiveActions</name><label>Require verification within five minutes for user and role changes</label><label lang="de-DE">Bestätigung innerhalb fünf Minuten für Benutzer- und Rollenänderungen erforderlich</label><defaultValue>false</defaultValue></input-field>
+    <input-field type="single-select">
+      <name>twoFactorMode</name><label>Enforcement mode</label><label lang="de-DE">Erzwingungsmodus</label><defaultValue>disabled</defaultValue>
+      <options><option><id>disabled</id><name>Disabled</name><name lang="de-DE">Deaktiviert</name></option><option><id>optional</id><name>Optional</name><name lang="de-DE">Optional</name></option><option><id>required_admins</id><name>Required for administrators</name><name lang="de-DE">Für Administratoren erforderlich</name></option><option><id>required</id><name>Required for Administration users</name><name lang="de-DE">Für alle Administrationsbenutzer erforderlich</name></option></options>
+    </input-field>
+    <input-field type="int"><name>twoFactorSessionHours</name><label>Hours a verified session survives automatic token refreshes</label><label lang="de-DE">Stunden, die eine bestätigte Sitzung automatische Token-Erneuerungen übersteht</label><defaultValue>12</defaultValue></input-field>
+    <input-field type="bool"><name>endSessionsOnCredentialChange</name><label>End the other Administration sessions of a user after a password or two-factor change</label><label lang="de-DE">Andere Administrationssitzungen eines Benutzers nach einer Passwort- oder Zwei-Faktor-Änderung beenden</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="int"><name>enrollmentGraceDays</name><label>Enrollment grace period in days from first protected request</label><label lang="de-DE">Einrichtungsfrist in Tagen ab erster geschützter Anfrage</label><defaultValue>0</defaultValue></input-field>
+  </card>
+  <card>
+    <title>Notification Center</title><title lang="de-DE">Benachrichtigungszentrale</title>
+    <input-field type="bool"><name>notificationsEnabled</name><label>Send security email notifications</label><label lang="de-DE">Sicherheits-E-Mails senden</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="bool"><name>notifyPluginInstall</name><label>Plugin/app installed</label><label lang="de-DE">Plugin/App installiert</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="bool"><name>notifyPluginLifecycle</name><label>Plugin/app activated or deactivated</label><label lang="de-DE">Plugin/App aktiviert oder deaktiviert</label><defaultValue>false</defaultValue></input-field>
+    <input-field type="bool"><name>notifyPluginUpdate</name><label>Plugin/app updated</label><label lang="de-DE">Plugin/App aktualisiert</label><defaultValue>false</defaultValue></input-field>
+    <input-field type="bool"><name>notifyPluginRemoval</name><label>Plugin/app uninstalled</label><label lang="de-DE">Plugin/App deinstalliert</label><defaultValue>false</defaultValue></input-field>
+    <input-field type="bool"><name>notifyAdminChanges</name><label>Administrator accounts, roles and permissions changed</label><label lang="de-DE">Administratorkonten, Rollen und Berechtigungen geändert</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="bool"><name>notifyConfigChanges</name><label>Security settings changed</label><label lang="de-DE">Sicherheitseinstellungen geändert</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="bool"><name>notifyShopChanges</name><label>Shop-critical changes (payment and shipping methods, domains, sales channels, mail settings, executable code in content)</label><label lang="de-DE">Shopkritische Änderungen (Zahlungs- und Versandarten, Domains, Verkaufskanäle, E-Mail-Einstellungen, ausführbarer Code in Inhalten)</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="bool"><name>notifyScanFindings</name><label>New critical or high findings of a security scan</label><label lang="de-DE">Neue kritische oder hohe Befunde eines Sicherheitsscans</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="bool"><name>notifyStorefrontLockouts</name><label>Storefront login bans (one email per cooldown window)</label><label lang="de-DE">Sperren nach Storefront-Anmeldeversuchen (eine E-Mail pro Ruhezeit)</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="bool"><name>notifyAuthentication</name><label>Suspicious login activity (recovery codes, failed codes, new IPs)</label><label lang="de-DE">Auffällige Anmeldeaktivität (Wiederherstellungscodes, Fehlversuche, neue IPs)</label><defaultValue>false</defaultValue></input-field>
+    <input-field type="bool"><name>ownerNotificationsEnabled</name><label>Also email the affected user about events on their own account (new IP, password/email change, 2FA reset, recovery code use, permission changes)</label><label lang="de-DE">Betroffene Benutzer zusätzlich über Ereignisse am eigenen Konto informieren (neue IP, Passwort-/E-Mail-Änderung, 2FA-Zurücksetzung, Wiederherstellungscode, Berechtigungen)</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="textarea"><name>notificationRecipients</name><label>Additional security recipients (one email per line); active administrators are always included</label><label lang="de-DE">Zusätzliche Sicherheitsempfänger (eine E-Mail je Zeile); aktive Administratoren sind immer enthalten</label><defaultValue></defaultValue></input-field>
+    <input-field type="single-select">
+      <name>notificationMinSeverity</name><label>Minimum severity</label><label lang="de-DE">Mindestschweregrad</label><defaultValue>low</defaultValue>
+      <options><option><id>low</id><name>Low</name><name lang="de-DE">Niedrig</name></option><option><id>medium</id><name>Medium</name><name lang="de-DE">Mittel</name></option><option><id>high</id><name>High</name><name lang="de-DE">Hoch</name></option><option><id>critical</id><name>Critical</name><name lang="de-DE">Kritisch</name></option></options>
+    </input-field>
+    <input-field type="int"><name>notificationCooldownMinutes</name><label>Cooldown for repeating alerts (minutes)</label><label lang="de-DE">Sperrzeit für wiederholte Warnungen (Minuten)</label><defaultValue>60</defaultValue></input-field>
+    <input-field type="password"><name>alertSlackUrl</name><label>Slack incoming webhook URL (https://hooks.slack.com/…)</label><label lang="de-DE">Slack-Webhook-URL (https://hooks.slack.com/…)</label><defaultValue></defaultValue></input-field>
+    <input-field type="password"><name>alertTeamsUrl</name><label>Microsoft Teams webhook URL</label><label lang="de-DE">Microsoft-Teams-Webhook-URL</label><defaultValue></defaultValue></input-field>
+    <input-field type="password"><name>alertWebhookUrl</name><label>Webhook URL (HTTPS, receives signed JSON)</label><label lang="de-DE">Webhook-URL (HTTPS, empfängt signiertes JSON)</label><defaultValue></defaultValue></input-field>
+    <input-field type="password"><name>alertWebhookSecret</name><label>Webhook signing secret (16-128 characters, optional)</label><label lang="de-DE">Signaturschlüssel des Webhooks (16-128 Zeichen, optional)</label><defaultValue></defaultValue></input-field>
+  </card>
+  <card>
+    <title>Login alerts</title><title lang="de-DE">Anmeldewarnungen</title>
+    <input-field type="int"><name>authFailedTotpThreshold</name><label>Alert after this many failed 2FA codes within 15 minutes</label><label lang="de-DE">Warnung nach so vielen fehlgeschlagenen 2FA-Codes innerhalb von 15 Minuten</label><defaultValue>5</defaultValue></input-field>
+  </card>
+  <card>
+    <title>Leaked passwords</title><title lang="de-DE">Geleakte Passwörter</title>
+    <input-field type="bool"><name>leakedPasswordCheck</name><label>Check passwords against known data breaches (Have I Been Pwned) at login and when they are set</label><label lang="de-DE">Passwörter bei der Anmeldung und beim Setzen mit bekannten Datenlecks abgleichen (Have I Been Pwned)</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="int"><name>adminPasswordRecheckDays</name><label>Administration users log in with their password again after (days, 0 = off)</label><label lang="de-DE">Administrationsbenutzer melden sich erneut mit Passwort an nach (Tage, 0 = aus)</label><defaultValue>30</defaultValue></input-field>
+  </card>
+  <card>
+    <title>Weak password audit</title><title lang="de-DE">Prüfung schwacher Passwörter</title>
+    <input-field type="bool"><name>weakPasswordAuditEnabled</name><label>Check Administration password hashes against easily guessed passwords (built-in list: shopware, solution25#, admin, cities, seasons, ...)</label><label lang="de-DE">Passwort-Hashes der Administration gegen leicht erratbare Passwörter prüfen (eingebaute Liste: shopware, solution25#, admin, Städte, Jahreszeiten, ...)</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="single-select">
+      <name>weakPasswordAuditDepth</name><label>Audit depth</label><label lang="de-DE">Prüftiefe</label><defaultValue>standard</defaultValue>
+      <options><option><id>quick</id><name>Quick (about 500 candidates per account)</name><name lang="de-DE">Schnell (ca. 500 Kandidaten je Konto)</name></option><option><id>standard</id><name>Standard (about 2,500 candidates per account)</name><name lang="de-DE">Standard (ca. 2.500 Kandidaten je Konto)</name></option><option><id>thorough</id><name>Thorough (about 12,000 candidates per account)</name><name lang="de-DE">Gründlich (ca. 12.000 Kandidaten je Konto)</name></option></options>
+    </input-field>
+    <input-field type="bool"><name>notifyWeakPasswords</name><label>Email when a weak Administration password is detected</label><label lang="de-DE">E-Mail, wenn ein schwaches Administrationspasswort erkannt wird</label><defaultValue>true</defaultValue></input-field>
+  </card>
+  <card>
+    <title>Security scan</title><title lang="de-DE">Sicherheitsscan</title>
+    <input-field type="bool"><name>automaticScans</name><label>Run scans automatically (full scan daily, quick scan of changed files hourly)</label><label lang="de-DE">Scans automatisch ausführen (vollständiger Scan täglich, Schnellscan geänderter Dateien stündlich)</label><defaultValue>false</defaultValue></input-field>
+    <input-field type="bool"><name>publicFilesCheck</name><label>Request the shop's own URLs to detect downloadable secret files</label><label lang="de-DE">Eigene Shop-URLs abrufen, um herunterladbare geheime Dateien zu erkennen</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="int"><name>customerPasswordCheckLimit</name><label>Customer passwords checked per full scan (0 = off)</label><label lang="de-DE">Pro vollständigem Scan geprüfte Kundenpasswörter (0 = aus)</label><defaultValue>500</defaultValue></input-field>
+    <input-field type="int"><name>credentialUnusedDays</name><label>User audit: API credential unused for more than (days)</label><label lang="de-DE">Benutzerprüfung: API-Zugangsdaten ungenutzt seit mehr als (Tage)</label><defaultValue>90</defaultValue></input-field>
+    <input-field type="int"><name>credentialMaxAgeDays</name><label>User audit: API credential older than (days)</label><label lang="de-DE">Benutzerprüfung: API-Zugangsdaten älter als (Tage)</label><defaultValue>365</defaultValue></input-field>
+  </card>
+  <card>
+    <title>Security advisories</title><title lang="de-DE">Sicherheitshinweise</title>
+    <input-field type="bool"><name>advisoryCheckEnabled</name><label>Check installed Composer packages against published security advisories during the scan (sends package names and versions to the guard25 service)</label><label lang="de-DE">Installierte Composer-Pakete beim Scan gegen veröffentlichte Sicherheitshinweise prüfen (sendet Paketnamen und Versionen an den guard25-Dienst)</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="bool"><name>notifyAdvisories</name><label>Email on new advisories</label><label lang="de-DE">E-Mail bei neuen Sicherheitshinweisen</label><defaultValue>true</defaultValue></input-field>
+  </card>
+  <card>
+    <title>Retention</title><title lang="de-DE">Aufbewahrung</title>
+    <input-field type="int"><name>auditRetentionDays</name><label>Days to keep audit events</label><label lang="de-DE">Aufbewahrung der Sicherheitsereignisse in Tagen</label><defaultValue>90</defaultValue></input-field>
+    <input-field type="bool"><name>offsiteLogEnabled</name><label>Keep an off-site copy of the activity log on the guard25 service</label><label lang="de-DE">Eine externe Kopie des Aktivitätsprotokolls beim guard25-Dienst führen</label><defaultValue>true</defaultValue></input-field>
+    <input-field type="int"><name>ipRetentionDays</name><label>Days to keep inactive IP records</label><label lang="de-DE">Tage zur Aufbewahrung inaktiver IP-Einträge</label><defaultValue>30</defaultValue></input-field>
+  </card>
+</config>

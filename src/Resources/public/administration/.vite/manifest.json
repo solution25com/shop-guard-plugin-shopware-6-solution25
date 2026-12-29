@@ -1,0 +1,11 @@
+{
+  "main.js": {
+    "file": "assets/solu1-guard25-YlgP-9V6.js",
+    "name": "solu1-guard25",
+    "src": "main.js",
+    "isEntry": true,
+    "css": [
+      "assets/solu1-guard25-DQixJDW3.css"
+    ]
+  }
+}

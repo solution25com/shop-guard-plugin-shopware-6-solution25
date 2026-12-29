@@ -1,0 +1,7 @@
+# Excluded from `git archive` / release zips. Tests include local QA fixtures
+# (e.g. BrowserFixture.php creates admin users) that must never ship.
+# package.json stays: bin/build-administration.sh installs the qrcode dependency from it.
+/tests                                                 export-ignore
+/.gitattributes                                        export-ignore
+/.gitignore                                            export-ignore
+/src/Resources/public/administration/assets/*.map     export-ignore

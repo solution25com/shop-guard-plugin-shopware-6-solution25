@@ -1,0 +1,908 @@
+<?xml version="1.0" ?>
+<container xmlns="http://symfony.com/schema/dic/services" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://symfony.com/schema/dic/services http://symfony.com/schema/dic/services/services-1.0.xsd">
+  <services>
+    <defaults autowire="false" autoconfigure="false"/>
+
+    <!-- Audit -->
+    <service id="Solu1Guard25\Audit\SecurityLogger">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="logger"/>
+      <argument type="service" id="event_dispatcher"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Solu1Guard25\Cloud\OffsiteLogPolicy"/>
+    </service>
+    <service id="Solu1Guard25\Audit\ConfigurationAuditSubscriber">
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\ConfigLock\ConfigSchema"/>
+      <argument type="service" id="Solu1Guard25\ConfigLock\ConfigLockService"/>
+      <argument type="service" id="Solu1Guard25\Configuration\SensitiveSettingCipher"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+
+    <!-- Configuration -->
+    <service id="Solu1Guard25\Configuration\ValidateSecurityConfiguration">
+      <argument type="service" id="Solu1Guard25\Network\TrustedNetworkMatcher"/>
+      <argument type="service" id="Solu1Guard25\Authentication\TwoFactor\SecretCipher"/>
+      <argument type="service" id="request_stack"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\ConfigLock\ConfigLockService"/>
+      <argument type="service" id="Solu1Guard25\ConfigLock\ConfigSchema"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Configuration\SystemConfigWriteGuard">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+
+    <service id="Solu1Guard25\Authentication\LoginAttemptStore">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+    </service>
+    <service id="Solu1Guard25\Authentication\OAuthLockoutSubscriber">
+      <argument type="service" id="Solu1Guard25\Authentication\LoginAttemptStore"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\Network\TrustedNetworkMatcher"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Authentication\PersonalCredentialSubscriber">
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+
+    <!-- Two-factor authentication -->
+    <service id="Solu1Guard25\Authentication\TwoFactor\Totp"/>
+    <service id="Solu1Guard25\Authentication\TwoFactor\RecoveryCodes"/>
+    <service id="Solu1Guard25\Authentication\TwoFactor\SecretCipher">
+      <argument>%kernel.secret%</argument>
+    </service>
+    <service id="Solu1Guard25\Authentication\TwoFactor\TwoFactorStore">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Authentication\TwoFactor\SecretCipher"/>
+      <argument type="service" id="Solu1Guard25\Authentication\TwoFactor\Totp"/>
+      <argument type="service" id="Solu1Guard25\Authentication\TwoFactor\RecoveryCodes"/>
+    </service>
+    <service id="Solu1Guard25\Authentication\TwoFactor\AdminApiTwoFactorGate">
+      <argument type="service" id="Solu1Guard25\Authentication\TwoFactor\TwoFactorStore"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Solu1Guard25\Session\SessionStore"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Authentication\TwoFactor\SessionContinuitySubscriber">
+      <argument type="service" id="Solu1Guard25\Authentication\TwoFactor\TwoFactorStore"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Authentication\TwoFactor\VerificationAttemptSubscriber">
+      <argument type="service" id="Solu1Guard25\Authentication\LoginAttemptStore"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+
+    <!-- API -->
+    <service id="Solu1Guard25\Api\TwoFactorController" public="true">
+      <argument type="service" id="Solu1Guard25\Authentication\TwoFactor\TwoFactorStore"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="request_stack"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\Authentication\TwoFactor\SecretCipher"/>
+      <argument type="service" id="Solu1Guard25\Session\SessionService"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <tag name="controller.service_arguments"/>
+    </service>
+    <service id="Solu1Guard25\Api\SecurityController" public="true">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Authentication\LoginAttemptStore"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <tag name="controller.service_arguments"/>
+    </service>
+
+    <!-- Retention -->
+    <service id="Solu1Guard25\Retention\CleanupSecurityDataTask">
+      <tag name="shopware.scheduled.task"/>
+    </service>
+    <service id="Solu1Guard25\Retention\CleanupSecurityDataTaskHandler">
+      <argument type="service" id="scheduled_task.repository"/>
+      <argument type="service" id="logger"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <tag name="messenger.message_handler" handles="Solu1Guard25\Retention\CleanupSecurityDataTask"/>
+    </service>
+
+    <!-- Console -->
+    <service id="Solu1Guard25\Command\UnlockIpCommand">
+      <argument type="service" id="Solu1Guard25\Authentication\LoginAttemptStore"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Command\ResetTwoFactorCommand">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Authentication\TwoFactor\TwoFactorStore"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Solu1Guard25\Session\SessionService"/>
+      <tag name="console.command"/>
+    </service>
+
+    <service id="Solu1Guard25\Monitoring\SecurityState">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+    </service>
+    <service id="Solu1Guard25\Monitoring\ActorResolver">
+      <argument type="service" id="request_stack"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+    </service>
+
+    <service id="Solu1Guard25\Notification\NotificationSettings">
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+    </service>
+    <service id="Solu1Guard25\Notification\RecipientResolver">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Notification\NotificationSettings"/>
+    </service>
+    <service id="Solu1Guard25\Notification\NotificationService">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Notification\NotificationSettings"/>
+      <argument type="service" id="Solu1Guard25\Notification\RecipientResolver"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument>%kernel.environment%</argument>
+      <argument type="service" id="shopware.asset.asset"/>
+      <argument>%env(APP_URL)%</argument>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+    </service>
+    <service id="Solu1Guard25\Notification\CloudAlertDelivery">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Solu1Guard25\Notification\RecipientResolver"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+    </service>
+    <service id="Solu1Guard25\Notification\NotificationDispatcher">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Shopware\Core\Content\Mail\Service\MailSender"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="logger"/>
+      <argument>%shopware.staging.mailing.disable_delivery%</argument>
+      <argument type="service" id="Solu1Guard25\Notification\CloudAlertDelivery"/>
+    </service>
+    <service id="Solu1Guard25\Notification\AlertPolicy">
+      <argument type="service" id="Solu1Guard25\Notification\NotificationService"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Api\NotificationController" public="true">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Notification\NotificationService"/>
+      <argument type="service" id="Solu1Guard25\Notification\NotificationDispatcher"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <tag name="controller.service_arguments"/>
+    </service>
+    <service id="Solu1Guard25\Notification\NotificationFlushSubscriber">
+      <argument type="service" id="Solu1Guard25\Notification\NotificationService"/>
+      <argument type="service" id="Solu1Guard25\Notification\NotificationDispatcher"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Notification\DeliverSecurityNotificationsTask">
+      <tag name="shopware.scheduled.task"/>
+    </service>
+    <service id="Solu1Guard25\Notification\DeliverSecurityNotificationsTaskHandler">
+      <argument type="service" id="scheduled_task.repository"/>
+      <argument type="service" id="logger"/>
+      <argument type="service" id="Solu1Guard25\Notification\NotificationDispatcher"/>
+      <tag name="messenger.message_handler" handles="Solu1Guard25\Notification\DeliverSecurityNotificationsTask"/>
+    </service>
+
+    <service id="Solu1Guard25\Extension\ExtensionInventory">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\SecurityState"/>
+    </service>
+    <service id="Solu1Guard25\Extension\ExtensionLifecycleSubscriber">
+      <argument type="service" id="Solu1Guard25\Extension\ExtensionInventory"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+
+    <service id="Solu1Guard25\Monitoring\AdminChangeSubscriber">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Monitoring\LoginActivitySubscriber">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument>%kernel.secret%</argument>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+
+    <service id="Solu1Guard25\Scanner\CredentialHygieneService">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\AdvisoryChecker">
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\SecurityState"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument>%kernel.project_dir%</argument>
+    </service>
+    <service id="Solu1Guard25\Password\WeakPasswordWordlist"/>
+    <service id="Solu1Guard25\Password\WeakPasswordAudit" public="true">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\Password\WeakPasswordWordlist"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+    </service>
+    <service id="Solu1Guard25\Password\WeakPasswordAuditTask">
+      <tag name="shopware.scheduled.task"/>
+    </service>
+    <service id="Solu1Guard25\Password\WeakPasswordAuditTaskHandler">
+      <argument type="service" id="scheduled_task.repository"/>
+      <argument type="service" id="logger"/>
+      <argument type="service" id="Solu1Guard25\Password\WeakPasswordAudit"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="messenger.message_handler" handles="Solu1Guard25\Password\WeakPasswordAuditTask"/>
+    </service>
+    <service id="Solu1Guard25\Command\WeakPasswordAuditCommand">
+      <argument type="service" id="Solu1Guard25\Password\WeakPasswordAudit"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\ConfigLock\ConfigLockService" public="true">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\SecurityState"/>
+      <argument>%kernel.secret%</argument>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+    </service>
+    <service id="Solu1Guard25\ConfigLock\ConfigSchema">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SymfonySystemConfigService" on-invalid="null"/>
+    </service>
+    <service id="Solu1Guard25\ConfigLock\ConfigIntegrityService">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\SecurityState"/>
+      <argument>%kernel.secret%</argument>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\ConfigLock\ConfigLockRequestGuard">
+      <argument type="service" id="Solu1Guard25\ConfigLock\ConfigLockService"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Lifecycle\PluginLifecycleGuard">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="request_stack"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Api\ConfigurationController" public="true">
+      <argument type="service" id="Solu1Guard25\ConfigLock\ConfigSchema"/>
+      <argument type="service" id="Solu1Guard25\ConfigLock\ConfigLockService"/>
+      <argument type="service" id="Solu1Guard25\ConfigLock\ConfigIntegrityService"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="controller.service_arguments"/>
+    </service>
+    <service id="Solu1Guard25\Command\Config\ConfigCommandSupport">
+      <argument type="service" id="Solu1Guard25\ConfigLock\ConfigLockService"/>
+      <argument type="service" id="Solu1Guard25\ConfigLock\ConfigSchema"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\Configuration\ValidateSecurityConfiguration"/>
+      <argument type="service" id="Solu1Guard25\ConfigLock\ConfigIntegrityService"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+    </service>
+    <service id="Solu1Guard25\Command\Config\ConfigLockCommand">
+      <argument type="service" id="Solu1Guard25\Command\Config\ConfigCommandSupport"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Command\Config\ConfigUnlockCommand">
+      <argument type="service" id="Solu1Guard25\Command\Config\ConfigCommandSupport"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Command\Config\ConfigLockStatusCommand">
+      <argument type="service" id="Solu1Guard25\Command\Config\ConfigCommandSupport"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Command\Config\ConfigListCommand">
+      <argument type="service" id="Solu1Guard25\Command\Config\ConfigCommandSupport"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Command\Config\ConfigGetCommand">
+      <argument type="service" id="Solu1Guard25\Command\Config\ConfigCommandSupport"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Command\Config\ConfigSetCommand">
+      <argument type="service" id="Solu1Guard25\Command\Config\ConfigCommandSupport"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Command\Config\ConfigResetCommand">
+      <argument type="service" id="Solu1Guard25\Command\Config\ConfigCommandSupport"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Command\Config\ConfigValidateCommand">
+      <argument type="service" id="Solu1Guard25\Command\Config\ConfigCommandSupport"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Command\Config\ConfigExportCommand">
+      <argument type="service" id="Solu1Guard25\Command\Config\ConfigCommandSupport"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Command\Config\ConfigImportCommand">
+      <argument type="service" id="Solu1Guard25\Command\Config\ConfigCommandSupport"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Command\Config\SecurityAuditCommand">
+      <argument type="service" id="Solu1Guard25\Command\Config\ConfigCommandSupport"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\SelfCheckToken" public="true">
+      <argument>%kernel.secret%</argument>
+    </service>
+    <service id="Solu1Guard25\Network\TrustedNetworkMatcher"/>
+    <service id="Solu1Guard25\Firewall\FirewallSettings">
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\Network\TrustedNetworkMatcher"/>
+    </service>
+    <service id="Solu1Guard25\Firewall\IpBanService">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Firewall\FirewallSettings"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+    </service>
+    <service id="Solu1Guard25\Firewall\BannedIpSubscriber">
+      <argument type="service" id="Solu1Guard25\Firewall\IpBanService"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Firewall\StorefrontLoginGuard">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Firewall\FirewallSettings"/>
+      <argument type="service" id="Solu1Guard25\Firewall\IpBanService"/>
+      <argument type="service" id="request_stack"/>
+    </service>
+    <service id="Solu1Guard25\Firewall\StorefrontLoginRouteDecorator" decorates="Shopware\Core\Checkout\Customer\SalesChannel\LoginRoute">
+      <argument type="service" id="Solu1Guard25\Firewall\StorefrontLoginRouteDecorator.inner"/>
+      <argument type="service" id="Solu1Guard25\Firewall\StorefrontLoginGuard"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+    </service>
+    <service id="Solu1Guard25\Firewall\ProbeRequestSubscriber">
+      <argument type="service" id="Solu1Guard25\Firewall\IpBanService"/>
+      <argument type="service" id="Solu1Guard25\Firewall\FirewallSettings"/>
+      <argument type="service" id="Solu1Guard25\Scanner\SelfCheckToken"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Solu1Guard25\Firewall\ProbePatterns"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Api\FirewallController" public="true">
+      <argument type="service" id="Solu1Guard25\Firewall\IpBanService"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <tag name="controller.service_arguments"/>
+    </service>
+    <service id="Solu1Guard25\Command\FirewallBanCommand">
+      <argument type="service" id="Solu1Guard25\Firewall\IpBanService"/>
+      <tag name="console.command"/>
+    </service>
+
+    <service id="Solu1Guard25\Scanner\ScanSettings">
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\FileScope">
+      <argument>%kernel.project_dir%</argument>
+    </service>
+    <service id="Solu1Guard25\Scanner\FileBaseline">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Scanner\FileScope"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\IssueStore">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+    </service>
+    <service id="Solu1Guard25\License\LicenseSettings"/>
+    <service id="Solu1Guard25\License\LicenseStore">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+    </service>
+    <service id="Solu1Guard25\License\BackendClient" public="true">
+      <argument type="service" id="http_client"/>
+      <argument type="service" id="Solu1Guard25\License\LicenseSettings"/>
+    </service>
+    <service id="Solu1Guard25\License\PlanCatalog" public="true">
+      <argument type="service" id="Solu1Guard25\License\BackendClient"/>
+      <argument type="service" id="cache.object"/>
+    </service>
+    <service id="Solu1Guard25\License\LicenseKeyCipher">
+      <argument>%kernel.secret%</argument>
+    </service>
+    <service id="Solu1Guard25\License\InstallationId">
+      <argument type="service" id="Shopware\Core\Framework\App\ShopId\ShopIdProvider"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+    </service>
+    <service id="Solu1Guard25\License\Entitlements" public="true">
+      <argument type="service" id="Solu1Guard25\License\LicenseStore"/>
+      <argument type="service" id="Solu1Guard25\License\LicenseSettings"/>
+      <argument type="service" id="Solu1Guard25\License\InstallationId"/>
+      <tag name="kernel.reset" method="reset"/>
+    </service>
+    <service id="Solu1Guard25\License\TelemetryCollector">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+    </service>
+    <service id="Solu1Guard25\License\LicenseService" public="true">
+      <argument type="service" id="Solu1Guard25\License\LicenseStore"/>
+      <argument type="service" id="Solu1Guard25\License\BackendClient"/>
+      <argument type="service" id="Solu1Guard25\License\LicenseSettings"/>
+      <argument type="service" id="Solu1Guard25\License\LicenseKeyCipher"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Solu1Guard25\License\TelemetryCollector"/>
+      <argument type="service" id="Solu1Guard25\License\InstallationId"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument>%kernel.shopware_version%</argument>
+      <argument type="service" id="Solu1Guard25\Cloud\MonitorUrl"/>
+      <argument type="service" id="Solu1Guard25\Notification\RecipientResolver"/>
+      <argument type="service" id="Solu1Guard25\Notification\AlertChannels"/>
+    </service>
+    <service id="Solu1Guard25\License\LicenseCheckInSubscriber">
+      <argument type="service" id="Solu1Guard25\License\LicenseService"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\License\LicenseRouteGuard">
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\License\LicenseCommandGuard">
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\License\LicenseReauthenticator">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Authentication\TwoFactor\TwoFactorStore"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+    </service>
+    <service id="Solu1Guard25\License\LicenseRefreshTask">
+      <tag name="shopware.scheduled.task"/>
+    </service>
+    <service id="Solu1Guard25\License\LicenseRefreshTaskHandler">
+      <argument type="service" id="scheduled_task.repository"/>
+      <argument type="service" id="logger"/>
+      <argument type="service" id="Solu1Guard25\License\LicenseService"/>
+      <tag name="messenger.message_handler" handles="Solu1Guard25\License\LicenseRefreshTask"/>
+    </service>
+    <service id="Solu1Guard25\Api\LicenseController" public="true">
+      <argument type="service" id="Solu1Guard25\License\LicenseService"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <argument type="service" id="Solu1Guard25\License\LicenseReauthenticator"/>
+      <argument type="service" id="Solu1Guard25\Cloud\CloudStatus"/>
+      <argument type="service" id="Solu1Guard25\License\LicenseSettings"/>
+      <argument type="service" id="Solu1Guard25\License\PlanCatalog"/>
+      <tag name="controller.service_arguments"/>
+    </service>
+    <service id="Solu1Guard25\Command\LicenseCommand">
+      <argument type="service" id="Solu1Guard25\License\LicenseService"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Cloud\CloudClient">
+      <argument type="service" id="Solu1Guard25\License\BackendClient"/>
+      <argument type="service" id="Solu1Guard25\License\LicenseService"/>
+    </service>
+    <service id="Solu1Guard25\Cloud\DetectionRules" public="true">
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\SecurityState"/>
+      <argument type="service" id="Solu1Guard25\License\LicenseSettings"/>
+      <argument type="service" id="Solu1Guard25\License\InstallationId"/>
+      <argument type="service" id="cache.object"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\CloudScanClient">
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\PackageInventory">
+      <argument>%kernel.project_dir%</argument>
+    </service>
+    <service id="Solu1Guard25\Scanner\CloudFileScanner">
+      <argument type="service" id="Solu1Guard25\Scanner\CloudScanClient"/>
+      <argument type="service" id="Solu1Guard25\Scanner\PackageInventory"/>
+      <argument type="service" id="Solu1Guard25\Scanner\FileScope"/>
+    </service>
+    <service id="Solu1Guard25\Firewall\ProbePatterns">
+      <argument type="service" id="Solu1Guard25\Cloud\DetectionRules"/>
+    </service>
+    <service id="Solu1Guard25\Firewall\IpReputationStore">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+    </service>
+    <service id="Solu1Guard25\Firewall\IpReputationSubscriber">
+      <argument type="service" id="Solu1Guard25\Firewall\IpReputationStore"/>
+      <argument type="service" id="Solu1Guard25\Firewall\FirewallSettings"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="cache.object"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Cloud\IpReputationSync">
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+      <argument type="service" id="Solu1Guard25\Firewall\IpReputationStore"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\SecurityState"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+    </service>
+    <service id="Solu1Guard25\Cloud\OffsiteLogPolicy">
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+    </service>
+    <service id="Solu1Guard25\Cloud\OffsiteLogForwarder">
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\SecurityState"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Cloud\OffsiteLogPolicy"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+    </service>
+    <service id="Solu1Guard25\Cloud\ActivityHistory">
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Solu1Guard25\Cloud\OffsiteLogForwarder"/>
+    </service>
+    <service id="Solu1Guard25\Api\CloudActivityController" public="true">
+      <argument type="service" id="Solu1Guard25\Cloud\ActivityHistory"/>
+      <tag name="controller.service_arguments"/>
+    </service>
+    <service id="Solu1Guard25\Cloud\ReportSnapshot">
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\SecurityState"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+    </service>
+    <service id="Solu1Guard25\Cloud\MonitorUrl">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+    </service>
+    <service id="Solu1Guard25\Cloud\CloudSync" public="true">
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Solu1Guard25\Cloud\DetectionRules"/>
+      <argument type="service" id="Solu1Guard25\Cloud\OffsiteLogForwarder"/>
+      <argument type="service" id="Solu1Guard25\Cloud\IpReputationSync"/>
+      <argument type="service" id="Solu1Guard25\Cloud\ReportSnapshot"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\SecurityState"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="logger"/>
+      <argument type="service" id="Solu1Guard25\Scripts\ScriptInventory"/>
+    </service>
+    <service id="Solu1Guard25\Cloud\CloudSyncSubscriber">
+      <argument type="service" id="Solu1Guard25\Cloud\CloudSync"/>
+      <argument type="service" id="Solu1Guard25\Cloud\OffsiteLogForwarder"/>
+      <tag name="kernel.event_subscriber"/>
+      <tag name="kernel.reset" method="reset"/>
+    </service>
+    <service id="Solu1Guard25\Cloud\CloudSyncTask">
+      <tag name="shopware.scheduled.task"/>
+    </service>
+    <service id="Solu1Guard25\Cloud\CloudSyncTaskHandler">
+      <argument type="service" id="scheduled_task.repository"/>
+      <argument type="service" id="logger"/>
+      <argument type="service" id="Solu1Guard25\Cloud\CloudSync"/>
+      <tag name="messenger.message_handler" handles="Solu1Guard25\Cloud\CloudSyncTask"/>
+    </service>
+    <service id="Solu1Guard25\Cloud\CloudStatus">
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Solu1Guard25\Cloud\DetectionRules"/>
+      <argument type="service" id="Solu1Guard25\Cloud\OffsiteLogForwarder"/>
+      <argument type="service" id="Solu1Guard25\Firewall\IpReputationStore"/>
+      <argument type="service" id="cache.object"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\CloudThreatClient">
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\CloudThreatLog">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+    </service>
+    <service id="Solu1Guard25\Password\PwnedPasswords">
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+      <argument type="service" id="logger"/>
+    </service>
+    <service id="Solu1Guard25\Password\PasswordCheckStore">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\ScanService">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Scanner\IssueStore"/>
+      <argument type="service" id="messenger.default_bus"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="logger"/>
+      <argument type="tagged_iterator" tag="s25_guard25.scan_stage"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\ScanStepHandler">
+      <argument type="service" id="Solu1Guard25\Scanner\ScanService"/>
+      <tag name="messenger.message_handler" handles="Solu1Guard25\Scanner\ScanStep"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\ExtensionBaselineSubscriber">
+      <argument type="service" id="Solu1Guard25\Scanner\FileBaseline"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\Stage\ServerStateStage">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Scanner\CloudScanClient"/>
+      <argument>%kernel.project_dir%</argument>
+      <argument type="service" id="Solu1Guard25\Scanner\HardeningFacts"/>
+      <tag name="s25_guard25.scan_stage"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\Stage\FileChangesStage">
+      <argument type="service" id="Solu1Guard25\Scanner\FileScope"/>
+      <argument type="service" id="Solu1Guard25\Scanner\FileBaseline"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\SecurityState"/>
+      <argument type="service" id="Solu1Guard25\Scanner\CloudFileScanner"/>
+      <tag name="s25_guard25.scan_stage"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\Stage\PublicFilesStage">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="http_client"/>
+      <argument type="service" id="Solu1Guard25\Scanner\SelfCheckToken"/>
+      <argument type="service" id="Solu1Guard25\Scanner\ScanSettings"/>
+      <argument type="service" id="Solu1Guard25\Scanner\CloudScanClient"/>
+      <argument>%kernel.project_dir%</argument>
+      <tag name="s25_guard25.scan_stage"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\Stage\MalwareStage">
+      <argument type="service" id="Solu1Guard25\Scanner\FileBaseline"/>
+      <argument type="service" id="Solu1Guard25\Scanner\CloudFileScanner"/>
+      <argument type="service" id="Solu1Guard25\Scanner\IssueStore"/>
+      <tag name="s25_guard25.scan_stage"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\Stage\CloudThreatStage">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Scanner\FileBaseline"/>
+      <argument type="service" id="Solu1Guard25\Scanner\CloudThreatClient"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="s25_guard25.scan_stage"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\Stage\ContentSafetyStage">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Scanner\CloudScanClient"/>
+      <tag name="s25_guard25.scan_stage"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\Stage\PasswordStrengthStage">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Scanner\ScanSettings"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\SecurityState"/>
+      <argument type="service" id="Solu1Guard25\Scanner\IssueStore"/>
+      <argument type="service" id="Solu1Guard25\Password\PasswordCheckStore"/>
+      <argument type="service" id="Solu1Guard25\Password\WeakPasswordWordlist"/>
+      <tag name="s25_guard25.scan_stage"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\Stage\VulnerabilityStage">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Scanner\ScanSettings"/>
+      <argument type="service" id="Solu1Guard25\Scanner\AdvisoryChecker"/>
+      <tag name="s25_guard25.scan_stage"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\Stage\UserAuditStage">
+      <argument type="service" id="Solu1Guard25\Scanner\CredentialHygieneService"/>
+      <tag name="s25_guard25.scan_stage"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\SecurityScanTask">
+      <tag name="shopware.scheduled.task"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\QuickScanTask">
+      <tag name="shopware.scheduled.task"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\SecurityScanTaskHandler">
+      <argument type="service" id="scheduled_task.repository"/>
+      <argument type="service" id="logger"/>
+      <argument type="service" id="Solu1Guard25\Scanner\ScanService"/>
+      <argument type="service" id="Solu1Guard25\Scanner\ScanSettings"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="messenger.message_handler" handles="Solu1Guard25\Scanner\SecurityScanTask"/>
+      <tag name="messenger.message_handler" handles="Solu1Guard25\Scanner\QuickScanTask"/>
+    </service>
+    <service id="Solu1Guard25\Api\ScanController" public="true">
+      <argument type="service" id="Solu1Guard25\Scanner\ScanService"/>
+      <argument type="service" id="Solu1Guard25\Scanner\IssueStore"/>
+      <argument type="service" id="Solu1Guard25\Scanner\FileBaseline"/>
+      <argument type="service" id="Solu1Guard25\Scanner\CloudThreatLog"/>
+      <argument type="service" id="Solu1Guard25\Scanner\ScanSettings"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <tag name="controller.service_arguments"/>
+    </service>
+    <service id="Solu1Guard25\Command\ScanCommand">
+      <argument type="service" id="Solu1Guard25\Scanner\ScanService"/>
+      <argument type="service" id="Solu1Guard25\Scanner\IssueStore"/>
+      <tag name="console.command"/>
+    </service>
+    <service id="Solu1Guard25\Command\AcceptFileChangesCommand">
+      <argument type="service" id="Solu1Guard25\Scanner\FileBaseline"/>
+      <argument type="service" id="Solu1Guard25\Scanner\IssueStore"/>
+      <tag name="console.command"/>
+    </service>
+    <!-- Leaked passwords (Have I Been Pwned): admin login check + restricted session, customers, periodic re-login -->
+    <service id="Solu1Guard25\Password\LeakedPasswordSettings">
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+    </service>
+    <service id="Solu1Guard25\Password\LeakedPasswordLoginSubscriber">
+      <argument type="service" id="Solu1Guard25\Password\PwnedPasswords"/>
+      <argument type="service" id="Solu1Guard25\Password\PasswordCheckStore"/>
+      <argument type="service" id="Solu1Guard25\Password\LeakedPasswordSettings"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Password\LeakedPasswordGate">
+      <argument type="service" id="Solu1Guard25\Password\PasswordCheckStore"/>
+      <argument type="service" id="Solu1Guard25\Password\LeakedPasswordSettings"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Password\PasswordLeakSubscriber">
+      <argument type="service" id="Solu1Guard25\Password\PwnedPasswords"/>
+      <argument type="service" id="Solu1Guard25\Password\PasswordCheckStore"/>
+      <argument type="service" id="Solu1Guard25\Password\LeakedPasswordSettings"/>
+      <argument type="service" id="request_stack"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Password\NotPwnedPasswordValidator">
+      <argument type="service" id="Solu1Guard25\Password\PwnedPasswords"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="validator.constraint_validator"/>
+    </service>
+    <service id="Solu1Guard25\Password\PasswordRecheckTask">
+      <tag name="shopware.scheduled.task"/>
+    </service>
+    <service id="Solu1Guard25\Password\PasswordRecheckTaskHandler">
+      <argument type="service" id="scheduled_task.repository"/>
+      <argument type="service" id="logger"/>
+      <argument type="service" id="Solu1Guard25\Password\PasswordCheckStore"/>
+      <argument type="service" id="Solu1Guard25\Password\LeakedPasswordSettings"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="messenger.message_handler" handles="Solu1Guard25\Password\PasswordRecheckTask"/>
+    </service>
+    <service id="Solu1Guard25\Api\LeakedPasswordController" public="true">
+      <argument type="service" id="Solu1Guard25\Password\PasswordCheckStore"/>
+      <argument type="service" id="Solu1Guard25\Password\PwnedPasswords"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="user.repository"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <tag name="controller.service_arguments"/>
+    </service>
+
+    <service id="Solu1Guard25\Configuration\SensitiveSettingCipher">
+      <argument>%kernel.secret%</argument>
+    </service>
+    <service id="Solu1Guard25\Configuration\SensitiveSettingSubscriber">
+      <argument type="service" id="Solu1Guard25\ConfigLock\ConfigSchema"/>
+      <argument type="service" id="Solu1Guard25\Configuration\SensitiveSettingCipher"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Notification\AlertChannels" public="true">
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\Configuration\SensitiveSettingCipher"/>
+    </service>
+    <service id="Solu1Guard25\Notification\AlertChannelSyncSubscriber">
+      <argument type="service" id="Solu1Guard25\License\LicenseService"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+      <tag name="kernel.reset" method="reset"/>
+    </service>
+    <service id="Solu1Guard25\Api\AlertChannelController" public="true">
+      <argument type="service" id="Solu1Guard25\Notification\AlertChannels"/>
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+      <argument type="service" id="Solu1Guard25\Cloud\CloudStatus"/>
+      <argument type="service" id="Solu1Guard25\License\LicenseService"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <tag name="controller.service_arguments"/>
+    </service>
+    <service id="Solu1Guard25\Scripts\ScriptInventory" public="true">
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\SecurityState"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+    </service>
+    <service id="Solu1Guard25\Scripts\ScriptCollector">
+      <argument type="service" id="Solu1Guard25\Scripts\ScriptInventory"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+      <tag name="kernel.reset" method="reset"/>
+    </service>
+    <service id="Solu1Guard25\Scripts\ScriptMonitor">
+      <argument type="service" id="Solu1Guard25\Cloud\CloudClient"/>
+    </service>
+    <service id="Solu1Guard25\Api\ScriptController" public="true">
+      <argument type="service" id="Solu1Guard25\Scripts\ScriptMonitor"/>
+      <argument type="service" id="Solu1Guard25\Scripts\ScriptInventory"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <tag name="controller.service_arguments"/>
+    </service>
+    <service id="Solu1Guard25\Firewall\VirtualPatchSubscriber">
+      <argument type="service" id="Solu1Guard25\Cloud\DetectionRules"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="cache.object"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Scanner\HardeningFacts">
+      <argument type="service" id="http_client"/>
+      <argument type="service" id="Solu1Guard25\Scanner\SelfCheckToken"/>
+      <argument type="service" id="Solu1Guard25\Cloud\MonitorUrl"/>
+      <argument>%kernel.environment%</argument>
+      <argument>%kernel.debug%</argument>
+      <argument>%kernel.secret%</argument>
+      <argument>%kernel.trusted_hosts%</argument>
+      <argument>%shopware.api.rate_limiter%</argument>
+      <argument>%shopware.admin_worker.enable_admin_worker%</argument>
+      <argument>%shopware.html_sanitizer.enabled%</argument>
+    </service>
+    <service id="Solu1Guard25\Session\SessionStore">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument>%shopware.api.refresh_token_ttl%</argument>
+      <argument>%shopware.api.access_token_ttl%</argument>
+    </service>
+    <service id="Solu1Guard25\Session\SessionService">
+      <argument type="service" id="Solu1Guard25\Session\SessionStore"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+    </service>
+    <service id="Solu1Guard25\Session\SessionTrackingSubscriber">
+      <argument type="service" id="Solu1Guard25\Session\SessionStore"/>
+      <argument type="service" id="Solu1Guard25\Session\SessionService"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Session\CredentialChangeSubscriber">
+      <argument type="service" id="Solu1Guard25\Session\SessionService"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <argument type="service" id="request_stack"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Api\SessionController" public="true">
+      <argument type="service" id="Solu1Guard25\Session\SessionService"/>
+      <argument type="service" id="Solu1Guard25\Session\SessionStore"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <tag name="controller.service_arguments"/>
+    </service>
+    <service id="Solu1Guard25\Content\ShopChangeSubscriber">
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Content\MailSettingsSubscriber">
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Solu1Guard25\Monitoring\ActorResolver"/>
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Network\AdminAllowlist">
+      <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+      <argument type="service" id="Solu1Guard25\Network\TrustedNetworkMatcher"/>
+      <argument type="service" id="Solu1Guard25\License\Entitlements"/>
+    </service>
+    <service id="Solu1Guard25\Network\AdminAllowlistSubscriber">
+      <argument type="service" id="Solu1Guard25\Network\AdminAllowlist"/>
+      <argument type="service" id="Solu1Guard25\Audit\SecurityLogger"/>
+      <argument type="service" id="Doctrine\DBAL\Connection"/>
+      <tag name="kernel.event_subscriber"/>
+    </service>
+    <service id="Solu1Guard25\Api\AdminAllowlistController" public="true">
+      <argument type="service" id="Solu1Guard25\Network\AdminAllowlist"/>
+      <tag name="controller.service_arguments"/>
+    </service>
+  </services>
+</container>

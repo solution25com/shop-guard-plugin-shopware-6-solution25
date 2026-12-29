@@ -1,0 +1,8 @@
+{
+  "name": "solu1-guard25-administration",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": { "qrcode": "1.5.4" },
+  "devDependencies": { "esbuild": "0.25.10" },
+  "scripts": { "build:login": "node build-login.mjs" }
+}
